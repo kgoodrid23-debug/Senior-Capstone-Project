@@ -1,4 +1,7 @@
 import { authenticatedFetch } from "./firebase-auth.js";
+import {
+  setEventBackground
+} from "./event-image.js";
 document.addEventListener("DOMContentLoaded", loadEvents);
 
 
@@ -134,14 +137,12 @@ function createEventCard(event) {
   const image = document.createElement("div");
   image.className = "event-image";
 
-  if (event.image_url) {
-    image.style.backgroundImage =
-      `url("${encodeURI(event.image_url)}")`;
-    image.style.backgroundPosition = "center";
-    image.style.backgroundSize = "cover";
-  } else {
-    image.classList.add("event-image-placeholder");
-  }
+  setEventBackground(
+    image,
+    event.image_url,
+    event.title || "Event"
+  );
+
 
   // Event content
   const content = document.createElement("div");
