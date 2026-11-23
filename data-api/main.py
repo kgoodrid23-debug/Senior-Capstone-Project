@@ -447,6 +447,37 @@ def update_profile_api(
 
     return retrieve_profile_api(user_id)
 
+def update_user_role_api(
+    user_id,
+    role
+):
+    user_ref = (
+        db
+        .collection("users")
+        .document(user_id)
+    )
+
+    snapshot = user_ref.get()
+
+    if not snapshot.exists:
+        return None
+
+    user_ref.update({
+        "role": role,
+        "updated_at": (
+            firestore.SERVER_TIMESTAMP
+        )
+    })
+
+    updated_snapshot = user_ref.get()
+    profile = updated_snapshot.to_dict()
+
+    profile["user_id"] = (
+        updated_snapshot.id
+    )
+
+    return profile
+
 # ---------------------------------------------------------
 # Events
 # ---------------------------------------------------------
@@ -1731,6 +1762,103 @@ def api(request):
                 "method": request.method
             }), 405
 
+        # -----------------------------------------------------
+        # PATCH /api/admin/users/{user_id}/role
+        # -----------------------------------------------------
+
+        if (
+            request.method == "PATCH"
+            and len(path_parts) == 5
+            and path_parts[:3] == [
+                "api",
+                "admin",
+                "users"
+            ]
+            and path_parts[4] == "role"
+        ):
+            target_user_id = path_parts[3]
+
+            request_data = request.get_json(
+                silent=True
+            )
+
+            if not isinstance(request_data, dict):
+                return jsonify({
+                    "error": (
+                        "A JSON request body is required"
+                    )
+                }), 400
+
+            requested_role = str(
+                request_data.get("role", "")
+            ).strip().lower()
+
+            allowed_roles = {
+                "user",
+                "organizer"
+            }
+
+            if requested_role not in allowed_roles:
+                return jsonify({
+                    "error": (
+                        "role must be user or organizer"
+                    )
+                }), 400
+
+            # Authorization must be checked here—not only
+            # in the browser.
+            admin_profile = retrieve_profile_api(
+                authenticated_user_id
+            )
+
+            if not admin_profile:
+                return jsonify({
+                    "error": (
+                        "Authenticated profile not found"
+                    )
+                }), 404
+
+            current_role = str(
+                admin_profile.get("role", "user")
+            ).strip().lower()
+
+            if current_role != "admin":
+                return jsonify({
+                    "error": (
+                        "Administrator permission required"
+                    )
+                }), 403
+
+            target_profile = retrieve_profile_api(
+                target_user_id
+            )
+
+            if not target_profile:
+                return jsonify({
+                    "error": "User profile not found"
+                }), 404
+
+            # Do not allow this endpoint to modify another
+            # administrator account.
+            target_current_role = str(
+                target_profile.get("role", "user")
+            ).strip().lower()
+
+            if target_current_role == "admin":
+                return jsonify({
+                    "error": (
+                        "Administrator roles cannot be "
+                        "modified through this endpoint"
+                    )
+                }), 403
+
+            updated_profile = update_user_role_api(
+                target_user_id,
+                requested_role
+            )
+
+            return jsonify(updated_profile), 200
+
         # All remaining routes are GET-only.
         if request.method != "GET":
             return jsonify({
@@ -1787,6 +1915,8 @@ def api(request):
                 }), 404
 
             return jsonify(profile)
+
+        
 
         # -----------------------------------------------------
         # GET /api/events

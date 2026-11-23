@@ -163,6 +163,37 @@ def update_profile(
         authorization=authorization
     )
 
+def _patch(
+    endpoint,
+    payload=None,
+    authorization=None
+):
+    response = requests.patch(
+        f"{DATA_API_BASE_URL}{endpoint}",
+        json=payload,
+        headers=_build_headers(authorization),
+        timeout=10
+    )
+
+    return _parse_response(response)
+
+def update_user_role(
+    user_id,
+    role,
+    authorization
+):
+    safe_id = quote(
+        str(user_id),
+        safe=""
+    )
+
+    return _patch(
+        f"/api/admin/users/{safe_id}/role",
+        payload={
+            "role": role
+        },
+        authorization=authorization
+    )
 
 # ---------------------------------------------------------
 # Events
