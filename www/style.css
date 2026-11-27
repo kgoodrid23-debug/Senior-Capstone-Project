@@ -1781,3 +1781,65 @@
 .event-image-preview[hidden] {
   display: none;
 }
+
+.admin-action {
+  background: #25346d;
+  color: #fff;
+  text-decoration: none;
+}
+
+.admin-action:hover {
+  background: #182354;
+}
+
+.admin-action[hidden] {
+  display: none !important;
+}
+
+@media (min-width: 901px) {
+  .site-header .header-inner {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 20px;
+  }
+
+  .site-header .brand {
+    flex: 0 0 auto;
+    margin-right: auto;
+  }
+
+  .site-header .location-select {
+    flex: 0 0 auto;
+    margin: 0;
+  }
+
+  .site-header .nav {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: nowrap;
+    gap: 8px;
+    width: auto;
+    margin-left: auto;
+  }
+
+  .site-header .nav-link {
+    flex: 0 0 auto;
+    min-width: 68px;
+    padding-left: 8px;
+    padding-right: 8px;
+    white-space: nowrap;
+  }
+
+  .site-header .nav .edit-button {
+    flex: 0 0 auto;
+    width: auto;
+    margin: 0;
+    white-space: nowrap;
+  }
+}
+
+#adminPageButton[hidden] {
+  display: none !important;
+}

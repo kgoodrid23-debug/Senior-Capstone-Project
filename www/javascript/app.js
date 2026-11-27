@@ -43,6 +43,20 @@ async function loadDashboard() {
 
     const data = await response.json();
 
+    const adminPageButton =
+      document.getElementById(
+        "adminPageButton"
+      );
+
+    if (adminPageButton) {
+      const role = String(
+        data.profile?.role || ""
+      ).trim().toLowerCase();
+
+      adminPageButton.hidden =
+        role !== "admin";
+    }
+
     const createEventBtn = document.getElementById("createEventBtn");
     if (createEventBtn) {
       createEventBtn.hidden = data.profile?.role !== "organizer";
