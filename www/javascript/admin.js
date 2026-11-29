@@ -62,7 +62,7 @@ function renderUsers(list) {
     // Role selection
     const select = document.createElement("select");
 
-    ["user", "organizer", "admin"].forEach(value => {
+    ["user", "organizer"].forEach(value => {
       const option = document.createElement("option");
       option.value = value;
       option.textContent = value;
@@ -70,7 +70,9 @@ function renderUsers(list) {
     });
 
     const isAdmin = role === "admin";
-    select.value = isAdmin ? "user" : role;
+    if (!isAdmin) {
+      select.value = role;
+    }
     select.disabled = isAdmin;
 
     row.insertCell().appendChild(select);
@@ -101,9 +103,20 @@ function renderUsers(list) {
           return;
         }
 
-        if (!response.ok) throw new Error("Role update failed.");
+        const result =
+        await response.json().catch(() => ({}));
 
-        user.role = select.value;
+      if (!response.ok) {
+        throw new Error(
+          result.error ||
+          result.details ||
+          `Role update failed (${response.status}).`
+        );
+      }
+
+      user.role =
+        result.role ||
+        select.value;
         message.textContent = "Role updated successfully.";
         renderUsers(users.filter(matchesSearch));
 

@@ -30,7 +30,8 @@ from controllers.data_api_controller import (
     create_event,
     delete_event,
     update_event,
-    update_profile
+    update_profile,
+    update_user_role
 )
 
 
@@ -183,10 +184,42 @@ def update_profile_route():
         )
     )
 
+# ---------------------------------------------------------
+# Administration
+# ---------------------------------------------------------
 
-# ---------------------------------------------------------
-# Events
-# ---------------------------------------------------------
+@app.patch("/api/admin/users/<user_id>/role")
+def update_user_role_route(user_id):
+    authorization = get_authorization_header()
+
+    request_data = request.get_json(silent=True)
+
+    if not isinstance(request_data, dict):
+        return jsonify({
+            "error": "A JSON request body is required"
+        }), 400
+
+    role = str(
+        request_data.get("role", "")
+    ).strip().lower()
+
+    if role not in {
+        "user",
+        "organizer"
+    }:
+        return jsonify({
+            "error": (
+                "role must be user or organizer"
+            )
+        }), 400
+
+    return return_data_api_response(
+        lambda: update_user_role(
+            user_id,
+            role,
+            authorization
+        )
+    )
 
 # ---------------------------------------------------------
 # Events
