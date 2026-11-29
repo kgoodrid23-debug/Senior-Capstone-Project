@@ -166,6 +166,7 @@
     .nav-link .nav-icon {
       font-size: 19px;
       line-height: 1;
+      align-items: center;
     }
 
     
@@ -719,6 +720,21 @@
     .tag.pink {
       background: #fde7f4;
       color: #b7598b;
+    }
+
+    .logout-button {
+      align-self: end;
+      justify-self: end;
+      margin-bottom: 10px;
+      background: linear-gradient(180deg, #2f6ef8, #2a5fe7);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 14px 18px;
+      font-weight: 700;
+      font-size: 1rem;
+      box-shadow: 0 8px 18px rgba(47, 110, 248, 0.22);
+      cursor: pointer;
     }
 
     .edit-button {

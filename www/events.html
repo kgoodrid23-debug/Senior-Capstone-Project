@@ -16,33 +16,14 @@
           <small>EVENTS · PEOPLE · REAL CONNECTIONS</small>
         </div>
       </a>
-
-      <button class="location-select">
-        <span>📍</span>
-        <strong>USI / Evansville, IN</strong>
-        <span>⌄</span>
-      </button>
-
       <nav class="nav">
-        <a class="nav-link" href="index.html">
-          <span class="nav-icon">⌂</span>
-          <span>Home</span>
-        </a>
-        <a class="nav-link active" href="events.html">
-          <span class="nav-icon">▣</span>
-          <span>Events</span>
-        </a>
-        <a class="nav-link" href="people.html">
-          <span class="nav-icon">♟</span>
-          <span>People</span>
-        </a>
-        <a class="nav-link" href="profile.html">
-          <span class="nav-icon">●</span>
-          <span>Profile</span>
-        </a>
-        <button type="button" class="edit-button" data-logout>
-          Log Out
-        </button>
+        <a class="nav-link" href="create-event.html" id="createEventBtn" hidden><span class="nav-icon">＋</span><span>Create Event</span></a>
+        <a class="nav-link" href="index.html"><span class="nav-icon">⌂</span><span>Home</span></a>
+        <a class="nav-link active" href="events.html"><span class="nav-icon">▣</span><span>Events</span></a>
+        <a class="nav-link" href="people.html"><span class="nav-icon">♟</span><span>People</span></a>
+        <a class="nav-link" href="profile.html"><span class="nav-icon">●</span><span>Profile</span></a>
+        <a id="adminPageButton" class="nav-link" href="admin.html" hidden><span class="nav-icon">⚙</span><span>Admin</span></a>
+        <button type="button" class="logout-button" data-logout>Log Out</button>
       </nav>
     </div>
   </header>
@@ -93,5 +74,6 @@
   <script src="javascript/event-navigation.js"></script>
   <script src="javascript/config.js"></script>
   <script type="module" src="javascript/events.js"></script>
+  <Script type="module" src="javascript/app.js"></script>
 </body>
 </html>
