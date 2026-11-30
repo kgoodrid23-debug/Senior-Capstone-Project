@@ -8,7 +8,7 @@ import {
   signOut
 } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-auth.js";
 
-import { auth } from "./firebase-config.js"; // This is our secrets that lets the program know which firebase application to use. It is not shared with the public and is not stored in the repository.
+import { auth} from "./firebase-config.js"; // This is our secrets that lets the program know which firebase application to use. It is not shared with the public and is not stored in the repository.
 
 export async function loginUser(email, password, rememberUser) {
   const persistence = rememberUser

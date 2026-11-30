@@ -1,14 +1,17 @@
+import {
+  authenticatedFetch,
+  waitForAuthenticatedUser
+} from "./firebase-auth.js";
 
 import {
-  authenticatedFetch
-} from "./firebase-auth.js";
+  setEventImage
+} from "./event-image.js";
 
 import {
   setProfileImage
 } from "./profile-image.js";
-import {
-  setEventImage
-} from "./event-image.js";
+
+
 document.addEventListener(
   "DOMContentLoaded",
   loadEventDescription
@@ -16,16 +19,22 @@ document.addEventListener(
 
 
 async function loadEventDescription() {
-  const params = new URLSearchParams(window.location.search);
+  const params = new URLSearchParams(
+    window.location.search
+  );
+
   const eventId = params.get("id");
 
   if (!eventId) {
-    document.getElementById("eventTitle").textContent =
-      "Event not found";
+    const title =
+      document.getElementById("eventTitle");
+
+    if (title) {
+      title.textContent = "Event not found";
+    }
+
     return;
   }
-
-  console.log("Loading event:", eventId);
 
   await Promise.all([
     loadEventDetails(eventId),
@@ -34,11 +43,17 @@ async function loadEventDescription() {
 }
 
 
+// ---------------------------------------------------------
+// API URL
+// ---------------------------------------------------------
+
 function getApiUrl(path) {
-  const config = window.APP_CONFIG || {};
+  const config =
+    window.APP_CONFIG || {};
 
   const capacitorReportsNative =
-    typeof window.Capacitor?.isNativePlatform === "function" &&
+    typeof window.Capacitor?.isNativePlatform ===
+      "function" &&
     window.Capacitor.isNativePlatform();
 
   const looksLikeCapacitor =
@@ -49,24 +64,38 @@ function getApiUrl(path) {
     );
 
   const isNative =
-    capacitorReportsNative || looksLikeCapacitor;
+    capacitorReportsNative ||
+    looksLikeCapacitor;
 
   const configuredBase = isNative
     ? config.NATIVE_API_BASE_URL
     : config.WEB_API_BASE_URL;
 
-  const baseUrl = String(configuredBase || "").replace(/\/+$/, "");
+  const baseUrl = String(
+    configuredBase || ""
+  ).replace(/\/+$/, "");
 
-  return `${baseUrl}${path}`;
+  const normalizedPath =
+    path.startsWith("/")
+      ? path
+      : `/${path}`;
+
+  return `${baseUrl}${normalizedPath}`;
 }
 
+
+// ---------------------------------------------------------
+// Event details
+// ---------------------------------------------------------
 
 async function loadEventDetails(eventId) {
   try {
     const response =
       await authenticatedFetch(
         getApiUrl(
-          `/api/events/${encodeURIComponent(eventId)}`
+          `/api/events/${encodeURIComponent(
+            eventId
+          )}`
         ),
         {
           headers: {
@@ -81,55 +110,46 @@ async function loadEventDetails(eventId) {
       );
     }
 
-    const data =
-      await response.json();
+    const data = await response.json();
 
-    console.log(
-      "Event details response:",
-      data
-    );
-
-    // Support a direct event object or
-    // an object wrapped inside "event".
     const event =
       data.event || data;
 
-    document.getElementById(
-      "eventTitle"
-    ).textContent =
+    const eventTitle =
       event.title ||
       event.event_name ||
       "Untitled Event";
 
-    const eventDate =
-      event.start_time ||
-      event.date;
+    setText(
+      "eventTitle",
+      eventTitle
+    );
 
-    document.getElementById(
-      "eventDate"
-    ).textContent =
-      eventDate
-        ? new Date(eventDate)
-            .toLocaleString()
-        : "Date unavailable";
+    setText(
+      "eventDate",
+      formatEventDate(
+        event.start_time ||
+        event.date
+      )
+    );
 
-    document.getElementById(
-      "eventLocation"
-    ).textContent =
+    setText(
+      "eventLocation",
       event.location ||
-      "Location unavailable";
+      "Location unavailable"
+    );
 
-    document.getElementById(
-      "eventCategory"
-    ).textContent =
+    setText(
+      "eventCategory",
       event.category ||
-      "Event";
+      "Event"
+    );
 
-    document.getElementById(
-      "eventDescription"
-    ).textContent =
+    setText(
+      "eventDescription",
       event.description ||
-      "No description available.";
+      "No description available."
+    );
 
     const image =
       document.getElementById(
@@ -139,9 +159,7 @@ async function loadEventDetails(eventId) {
     setEventImage(
       image,
       event.image_url,
-      event.title ||
-        event.event_name ||
-        "Event"
+      eventTitle
     );
   } catch (error) {
     console.error(
@@ -149,89 +167,354 @@ async function loadEventDetails(eventId) {
       error
     );
 
-    document.getElementById(
-      "eventTitle"
-    ).textContent =
-      "Unable to load event";
+    setText(
+      "eventTitle",
+      "Unable to load event"
+    );
 
-    document.getElementById(
-      "eventDescription"
-    ).textContent =
-      "Event information is currently unavailable.";
+    setText(
+      "eventDescription",
+      "Event information is currently unavailable."
+    );
   }
 }
 
 
-async function loadEventAttendees(eventId) {
-  const attendeesList = document.getElementById("attendeesList");
+// ---------------------------------------------------------
+// Accepted connections
+// ---------------------------------------------------------
 
+async function getAcceptedConnectionIds() {
   try {
-    const response = await authenticatedFetch(
-      getApiUrl(
-        `/api/events/${encodeURIComponent(eventId)}/attendees`
-      ),
-      {
-        headers: {
-          Accept: "application/json"
+    const user =
+      await waitForAuthenticatedUser();
+
+    const response =
+      await authenticatedFetch(
+        getApiUrl(
+          `/api/users/${encodeURIComponent(
+            user.uid
+          )}/connections`
+        ),
+        {
+          headers: {
+            Accept: "application/json"
+          }
         }
-      }
-    );
+      );
 
     if (!response.ok) {
-      throw new Error(`HTTP ${response.status}`);
+      throw new Error(
+        `HTTP ${response.status}`
+      );
     }
 
     const data = await response.json();
 
-    console.log("Event attendees response:", data);
+    const connections =
+      Array.isArray(data)
+        ? data
+        : data.connections || [];
 
-    const attendees = Array.isArray(data)
-      ? data
-      : data.attendees || [];
+    const acceptedIds = new Set();
+
+    connections.forEach((connection) => {
+      const status = String(
+        connection.status || ""
+      ).trim().toLowerCase();
+
+      if (status !== "accepted") {
+        return;
+      }
+
+      const requesterId = String(
+        connection.requester_user_id || ""
+      );
+
+      const recipientId = String(
+        connection.recipient_user_id || ""
+      );
+
+      const currentUserId =
+        String(user.uid);
+
+      const otherUserId =
+        requesterId === currentUserId
+          ? recipientId
+          : recipientId === currentUserId
+            ? requesterId
+            : null;
+
+      if (otherUserId) {
+        acceptedIds.add(
+          String(otherUserId)
+        );
+      }
+    });
+
+    return acceptedIds;
+  } catch (error) {
+    console.error(
+      "Unable to load connections:",
+      error
+    );
+
+    return new Set();
+  }
+}
+
+
+// ---------------------------------------------------------
+// Event attendees
+// ---------------------------------------------------------
+
+async function loadEventAttendees(eventId) {
+  const attendeesList =
+    document.getElementById(
+      "attendeesList"
+    );
+
+  if (!attendeesList) return;
+
+  try {
+    const [
+      attendeesResponse,
+      profilesResponse,
+      acceptedConnectionIds
+    ] = await Promise.all([
+      authenticatedFetch(
+        getApiUrl(
+          `/api/events/${encodeURIComponent(
+            eventId
+          )}/attendees`
+        ),
+        {
+          headers: {
+            Accept: "application/json"
+          }
+        }
+      ),
+
+      authenticatedFetch(
+        getApiUrl("/api/profiles"),
+        {
+          headers: {
+            Accept: "application/json"
+          }
+        }
+      ),
+
+      getAcceptedConnectionIds()
+    ]);
+
+    if (!attendeesResponse.ok) {
+      throw new Error(
+        `Attendees HTTP ${attendeesResponse.status}`
+      );
+    }
+
+    if (!profilesResponse.ok) {
+      throw new Error(
+        `Profiles HTTP ${profilesResponse.status}`
+      );
+    }
+
+    const attendeeData =
+      await attendeesResponse.json();
+
+    const profileData =
+      await profilesResponse.json();
+
+    console.log(
+      "Event attendees:",
+      attendeeData
+    );
+
+    const attendees =
+      Array.isArray(attendeeData)
+        ? attendeeData
+        : attendeeData.attendees || [];
+
+    const profiles =
+      Array.isArray(profileData)
+        ? profileData
+        : profileData.profiles || [];
+
+    const profilesById = new Map();
+
+    profiles.forEach((profile) => {
+      const profileId = String(
+        profile.user_id || ""
+      );
+
+      if (profileId) {
+        profilesById.set(
+          profileId,
+          profile
+        );
+      }
+    });
 
     attendeesList.replaceChildren();
 
     if (!attendees.length) {
-      attendeesList.textContent = "No attendees yet.";
+      attendeesList.textContent =
+        "No attendees yet.";
+
       return;
     }
 
     attendees.forEach((attendee) => {
-      const card = document.createElement("div");
-      card.className = "event-attendee-card";
+      const attendeeUserId = String(
+        attendee.user_id || ""
+      );
+
+      const profile =
+        profilesById.get(
+          attendeeUserId
+        ) ||
+        attendee.profile ||
+        attendee;
+
+      const card =
+        document.createElement("div");
+
+      card.className =
+        "event-attendee-card";
 
       const avatar =
-      document.createElement("img");
+        document.createElement("img");
 
       avatar.className =
         "event-attendee-avatar";
 
       setProfileImage(
         avatar,
-        attendee.profile_photo_url,
-        attendee.display_name || "User"
+        profile.profile_photo_url,
+        profile.display_name ||
+          "Attendee"
       );
 
-      const info = document.createElement("div");
-      info.className = "event-attendee-info";
+      const info =
+        document.createElement("div");
 
-      const name = document.createElement("h3");
+      info.className =
+        "event-attendee-info";
+
+      const name =
+        document.createElement("h3");
+
       name.textContent =
-        attendee.display_name || "Unknown User";
+        profile.display_name ||
+        getProfileName(profile) ||
+        "Unknown User";
 
-      const location = document.createElement("p");
-      location.textContent = attendee.location || "";
+      const location =
+        document.createElement("p");
 
-      info.append(name, location);
-      card.append(avatar, info);
+      location.textContent =
+        profile.location || "";
 
-      attendeesList.appendChild(card);
+      info.append(
+        name,
+        location
+      );
+
+      if (
+        attendeeUserId &&
+        acceptedConnectionIds.has(
+          attendeeUserId
+        )
+      ) {
+        const connectionBadge =
+          document.createElement("span");
+
+        connectionBadge.className =
+          "event-connection-badge";
+
+        connectionBadge.textContent =
+          "Connected ✓";
+
+        info.appendChild(
+          connectionBadge
+        );
+      }
+
+      card.append(
+        avatar,
+        info
+      );
+
+      attendeesList.appendChild(
+        card
+      );
     });
-
   } catch (error) {
-    console.error("Unable to load attendees:", error);
+    console.error(
+      "Unable to load attendees:",
+      error
+    );
 
     attendeesList.textContent =
       "Unable to load attendees.";
   }
+}
+
+
+// ---------------------------------------------------------
+// Shared helpers
+// ---------------------------------------------------------
+
+function setText(elementId, value) {
+  const element =
+    document.getElementById(
+      elementId
+    );
+
+  if (element) {
+    element.textContent = value;
+  }
+}
+
+
+function getProfileName(profile) {
+  const firstName = String(
+    profile.first_name || ""
+  ).trim();
+
+  const lastName = String(
+    profile.last_name || ""
+  ).trim();
+
+  return [
+    firstName,
+    lastName
+  ].filter(Boolean).join(" ");
+}
+
+
+function formatEventDate(value) {
+  if (!value) {
+    return "Date unavailable";
+  }
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return "Date unavailable";
+  }
+
+  return new Intl.DateTimeFormat(
+    "en-US",
+    {
+      timeZone: "America/Chicago",
+      weekday: "short",
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+      timeZoneName: "short"
+    }
+  ).format(date);
 }
