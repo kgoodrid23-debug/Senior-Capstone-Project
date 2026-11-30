@@ -1889,3 +1889,6 @@
   font-size: 12px;
   font-weight: 700;
 }
+[data-admin-link][hidden] {
+  display: none !important;
+}

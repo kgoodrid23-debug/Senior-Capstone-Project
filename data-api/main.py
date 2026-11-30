@@ -1315,6 +1315,44 @@ def retrieve_user_rsvp_api(event_id, user_id):
 
     return map_attendee_document(document)
 
+def retrieve_user_rsvps_api(user_id):
+    """
+    Retrieve every RSVP belonging to the authenticated
+    user with one Firestore query.
+    """
+
+    documents = (
+        db.collection("event_attendees")
+        .where(
+            filter=FieldFilter(
+                "user_id",
+                "==",
+                user_id
+            )
+        )
+        .stream()
+    )
+
+    rsvps = []
+
+    for document in documents:
+        attendee = document.to_dict() or {}
+
+        event_id = attendee.get("event_id")
+
+        if not event_id:
+            continue
+
+        rsvps.append({
+            "event_id": event_id,
+            "status": attendee.get(
+                "attendance_status",
+                attendee.get("status", "going")
+            )
+        })
+
+    return rsvps
+
 
 def save_user_rsvp_api(event_id, user_id, rsvp_data):
     status = str(
@@ -1865,6 +1903,19 @@ def api(request):
                 "error": "Method not allowed",
                 "method": request.method
             }), 405
+
+        # -----------------------------------------------------
+        # GET /api/rsvps
+        #
+        # Retrieve all RSVP statuses for the authenticated user.
+        # -----------------------------------------------------
+
+        if path_parts == ["api", "rsvps"]:
+            return jsonify({
+                "rsvps": retrieve_user_rsvps_api(
+                    authenticated_user_id
+                )
+            })
 
         # -----------------------------------------------------
         # GET /api/dashboard

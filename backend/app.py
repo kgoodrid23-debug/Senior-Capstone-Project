@@ -31,7 +31,8 @@ from controllers.data_api_controller import (
     delete_event,
     update_event,
     update_profile,
-    update_user_role
+    update_user_role,
+    retrieve_user_rsvps
 )
 
 
@@ -466,6 +467,16 @@ def all_event_attendees():
 # ---------------------------------------------------------
 # RSVP
 # ---------------------------------------------------------
+
+@app.get("/api/rsvps")
+def user_rsvps():
+    authorization = get_authorization_header()
+
+    return return_data_api_response(
+        lambda: retrieve_user_rsvps(
+            authorization=authorization
+        )
+    )
 
 @app.get("/api/events/<event_id>/rsvp")
 def event_rsvp(event_id):

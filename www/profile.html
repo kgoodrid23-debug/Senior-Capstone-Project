@@ -11,25 +11,23 @@
 </head>
 <body class="profile-page-body">
   <header class="site-header">
-    <div class="page header-inner">
-      <a href="index.html" class="brand">
-        <div class="brand-icon"><span></span></div>
-        <div class="brand-copy">
-          Screagle Connect
-          <small>EVENTS · PEOPLE · REAL CONNECTIONS</small>
-        </div>
-      </a>
-      <nav class="nav" aria-label="Primary navigation">
-        <a class="nav-link" href="create-event.html" id="createEventBtn" hidden><span class="nav-icon">＋</span><span>Create Event</span></a>
-        <a class="nav-link" href="index.html"><span class="nav-icon">⌂</span><span>Home</span></a>
-        <a class="nav-link" href="events.html"><span class="nav-icon">▣</span><span>Events</span></a>
-        <a class="nav-link" href="people.html"><span class="nav-icon">♟</span><span>People</span></a>
-        <a class="nav-link active" href="profile.html"><span class="nav-icon">●</span><span>Profile</span></a>
-        <a id="adminPageButton" class="nav-link" href="admin.html" hidden><span class="nav-icon">⚙</span><span>Admin</span></a>
-        <button type="button" class="logout-button" data-logout>Log Out</button>
-      </nav>
-    </div>
-  </header>
+      <div class="page header-inner">
+        <a href="index.html" class="brand" aria-label="Screagle Connect home">
+          <div class="brand-icon"><span></span></div>
+          <div class="brand-copy">
+            Screagle Connect
+            <small>EVENTS · PEOPLE · REAL CONNECTIONS</small>
+          </div>
+        </a>
+          <a class="nav-link" href="create-event.html" id="createEventBtn" hidden><span class="nav-icon">＋</span><span>Create Event</span></a>
+          <a class="nav-link active" href="index.html"><span class="nav-icon">⌂</span><span>Home</span></a>
+          <a class="nav-link" href="events.html"><span class="nav-icon">▣</span><span>Events</span></a>
+          <a class="nav-link" href="people.html"><span class="nav-icon">♟</span><span>People</span></a>
+          <a class="nav-link" href="profile.html"><span class="nav-icon">●</span><span>Profile</span></a>
+          <a id="adminPageButton" class="nav-link" href="admin.html" hidden><span class="nav-icon">⚙</span><span>Admin</span></a>
+          <button type="button" class="logout-button" data-logout>Log Out</button>
+      </div>
+    </header>
 
   <main class="page profile-main">
     <section class="profile-card">
@@ -117,6 +115,7 @@
 
   <script src="javascript/event-navigation.js"></script>
   <script src="javascript/config.js"></script>
+  <script type="module" src="javascript/admin-nav.js"></script>
   <script type="module" src="javascript/profiles.js"></script>
   <script type="module" src="javascript/protected-page.js"></script>
   <script type="module" src="javascript/app.js"></script>

@@ -28,20 +28,55 @@ async function loadDashboard() {
   const profileImage = document.getElementById("profileImage");
 
   try {
-    const response = await authenticatedFetch(
-      getApiUrl("/api/dashboard"),
-      {
-        headers: {
-          Accept: "application/json"
+    const [
+      dashboardResponse,
+      rsvpsResponse
+    ] = await Promise.all([
+      authenticatedFetch(
+        getApiUrl("/api/dashboard"),
+        {
+          headers: {
+            Accept: "application/json"
+          }
         }
-      }
-    );
+      ),
+      authenticatedFetch(
+        getApiUrl("/api/rsvps"),
+        {
+          headers: {
+            Accept: "application/json"
+          }
+        }
+      )
+    ]);
 
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}`);
+    if (!dashboardResponse.ok) {
+      throw new Error(
+        `Dashboard HTTP ${dashboardResponse.status}`
+      );
     }
 
-    const data = await response.json();
+    if (!rsvpsResponse.ok) {
+      throw new Error(
+        `RSVP HTTP ${rsvpsResponse.status}`
+      );
+    }
+
+    const data =
+      await dashboardResponse.json();
+
+    const rsvpData =
+      await rsvpsResponse.json();
+
+    const rsvpByEventId = new Map(
+      (Array.isArray(rsvpData.rsvps)
+        ? rsvpData.rsvps
+        : []
+      ).map((rsvp) => [
+        String(rsvp.event_id),
+        rsvp.status || null
+      ])
+    );
 
     const adminPageButton =
       document.getElementById(
@@ -71,7 +106,7 @@ async function loadDashboard() {
       profileImage
     );
 
-    renderEvents(data.events, eventsGrid);
+    renderEvents(data.events, eventsGrid, rsvpByEventId);
   } catch (error) {
     console.error("Dashboard load failed:", error);
 
@@ -212,7 +247,7 @@ function renderProfile(
   }
 }
 
-function renderEvents(events, eventsGridEl) {
+function renderEvents(events, eventsGridEl, rsvpByEventId = new Map()) {
   if (!eventsGridEl) return;
 
   eventsGridEl.replaceChildren();
@@ -309,13 +344,31 @@ function renderEvents(events, eventsGridEl) {
     rsvpButton.textContent = "RSVP";
 
     if (eventId) {
-      configureRsvpButton(
+      const normalizedEventId =
+        String(eventId);
+
+      updateRsvpButton(
         rsvpButton,
-        String(eventId)
+        rsvpByEventId.get(
+          normalizedEventId
+        ) || null
+      );
+
+      rsvpButton.addEventListener(
+        "click",
+        async (clickEvent) => {
+          clickEvent.stopPropagation();
+
+          await toggleRsvp(
+            rsvpButton,
+            normalizedEventId
+          );
+        }
       );
     } else {
       rsvpButton.disabled = true;
-      rsvpButton.textContent = "Unavailable";
+      rsvpButton.textContent =
+        "Unavailable";
     }
 
     copy.append(title, meta);

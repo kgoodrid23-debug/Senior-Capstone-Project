@@ -370,6 +370,14 @@ def retrieve_attendees(
 # Event RSVP
 # ---------------------------------------------------------
 
+def retrieve_user_rsvps(
+    authorization
+):
+    return _get(
+        "/api/rsvps",
+        authorization=authorization
+    )
+
 def retrieve_event_rsvp(
     event_id,
     authorization
