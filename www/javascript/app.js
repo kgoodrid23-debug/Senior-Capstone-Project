@@ -124,7 +124,7 @@ async function loadDashboard() {
       profileImage
     );
 
-    renderEvents(fallbackData.events, eventsGrid);
+    renderEvents(fallbackData.events, eventsGrid, new Map());
   }
 }
 
@@ -253,30 +253,25 @@ function renderEvents(events, eventsGridEl, rsvpByEventId = new Map()) {
   eventsGridEl.replaceChildren();
 
   if (!Array.isArray(events) || events.length === 0) {
-    const message = document.createElement("p");
+    const message =
+      document.createElement("p");
 
     message.textContent =
-      "Unable to load event data right now.";
+      "No upcoming events are currently available.";
 
     eventsGridEl.appendChild(message);
     return;
   }
 
-  events.forEach((event) => {
-  // Ignore malformed or missing event records.
-  if (
-    !event ||
-    typeof event !== "object" ||
-    Array.isArray(event)
-  ) {
-    console.warn(
-      "Skipping invalid event:",
-      event
-    );
-
-    return;
-  }
-
+  const upcomingEvents = events
+    .filter(
+      (event) =>
+        event &&
+        typeof event === "object" &&
+        !Array.isArray(event)
+    )
+    .slice(0, 2);
+  upcomingEvents.forEach((event) => {
   const card = document.createElement("article");
 
   card.className =

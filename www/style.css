@@ -2509,3 +2509,244 @@
     display: none !important;
   }
 }
+/* =========================================================
+   Events Pagination
+   ========================================================= */
+
+.events-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin: 34px 0 20px;
+}
+
+.events-pagination[hidden] {
+  display: none;
+}
+
+.pagination-button {
+  min-height: 43px;
+  padding: 9px 18px;
+  border: 1px solid #5364f5;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #4051df;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease,
+    transform 0.15s ease;
+}
+
+.pagination-button:hover:not(:disabled) {
+  background: #5364f5;
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.pagination-button:focus-visible {
+  outline: 3px solid rgba(83, 100, 245, 0.25);
+  outline-offset: 3px;
+}
+
+.pagination-button:disabled {
+  border-color: #ccd4e4;
+  background: #edf1f7;
+  color: #929aaf;
+  cursor: not-allowed;
+}
+
+.pagination-status {
+  min-width: 100px;
+  color: #46517a;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}
+
+@media (max-width: 520px) {
+  .events-pagination {
+    gap: 9px;
+  }
+
+  .pagination-button {
+    padding: 9px 12px;
+    font-size: 13px;
+  }
+
+  .pagination-status {
+    min-width: auto;
+    font-size: 12px;
+  }
+}
+.home-event-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.home-event-card .event-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding-bottom: 68px;
+}
+
+.home-event-card .rsvp-btn {
+  position: absolute;
+  right: 20px;
+  bottom: 20px;
+  min-width: 105px;
+}
+@media (max-width: 520px) {
+  .home-event-card .event-body {
+    padding-bottom: 62px;
+  }
+
+  .home-event-card .rsvp-btn {
+    right: 16px;
+    bottom: 16px;
+  }
+}
+/* Keep Events page RSVP buttons aligned */
+
+.directory-events .event-card {
+  position: relative;
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+}
+
+.directory-events .event-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  box-sizing: border-box;
+  padding-bottom: 72px;
+}
+
+.directory-events .rsvp-btn {
+  position: absolute;
+  right: 20px;
+  bottom: 20px;
+  min-width: 105px;
+}
+@media (max-width: 520px) {
+  .directory-events .event-content {
+    padding-bottom: 66px;
+  }
+
+  .directory-events .rsvp-btn {
+    right: 16px;
+    bottom: 16px;
+  }
+}
+/* Events page RSVP alignment */
+
+.directory-events .event-card {
+  position: relative;
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+}
+
+.directory-events .event-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding-bottom: 20px;
+}
+
+.directory-events .rsvp-btn {
+  position: static !important;
+  right: auto;
+  bottom: auto;
+  align-self: flex-end;
+  min-width: 105px;
+  margin-top: auto;
+  margin-left: auto;
+}
+/* Homepage event text matching Events page */
+
+.home-event-card .event-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: stretch;
+  box-sizing: border-box;
+  padding: 18px 20px 80px;
+  text-align: left;
+}
+
+.home-event-card .event-body > div:first-child {
+  width: 100%;
+  min-width: 0;
+  text-align: left;
+}
+
+.home-event-card .event-title {
+  display: block;
+  min-height: 0;
+  margin: 0 0 12px;
+  overflow: visible;
+  color: #15215f;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.35;
+  text-align: left;
+  overflow-wrap: break-word;
+  -webkit-line-clamp: unset;
+  -webkit-box-orient: initial;
+}
+
+.home-event-card .event-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin: 0;
+  color: #59658d;
+  font-size: 15px;
+  line-height: 1.4;
+  text-align: left;
+}
+
+.home-event-card .event-meta > span {
+  display: grid;
+  grid-template-columns: 21px minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+}
+
+.home-event-card .event-meta > span > span:first-child {
+  text-align: center;
+}
+
+.home-event-card .rsvp-btn {
+  position: absolute;
+  right: 20px;
+  bottom: 20px;
+  min-width: 130px;
+}
+@media (max-width: 520px) {
+  .home-event-card .event-body {
+    padding: 16px 16px 76px;
+  }
+
+  .home-event-card .event-title {
+    font-size: 17px;
+  }
+
+  .home-event-card .event-meta {
+    font-size: 14px;
+  }
+
+  .home-event-card .rsvp-btn {
+    right: 16px;
+    bottom: 16px;
+    min-width: 110px;
+  }
+}

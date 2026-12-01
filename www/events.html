@@ -109,25 +109,60 @@
 
       <div class="directory-events" id="eventsGrid"></div>
 
+      <nav
+        id="eventsPagination"
+        class="events-pagination"
+        aria-label="Event pages"
+        hidden
+      >
+        <button
+          id="previousEventsPage"
+          class="pagination-button"
+          type="button"
+        >
+          ← Previous
+        </button>
+
+        <span
+          id="eventsPageStatus"
+          class="pagination-status"
+          aria-live="polite"
+        ></span>
+
+        <button
+          id="nextEventsPage"
+          class="pagination-button"
+          type="button"
+        >
+          Next →
+        </button>
+      </nav>
+
+      
+
       <p class="directory-empty" id="emptyMessage" hidden>
         No events found.
       </p>
     </section>
   </main>
 
-  <script src="javascript/event-navigation.js"></script>
   <script src="javascript/config.js"></script>
-  <script type="module" src="javascript/admin-nav.js"></script>
-  <script src="javascript/data.js"></script>
-  <script type = "module" src="javascript/app.js"></script>
-  <script
-    type="module"
-    src="javascript/protected-page.js"
-  ></script>
-  <script src="javascript/config.js"></script>
-  <script
-    type="module"
-    src="javascript/role-navigation.js"
-  ></script>
+
+<script src="javascript/event-navigation.js"></script>
+
+<script
+  type="module"
+  src="javascript/events.js"
+></script>
+
+<script
+  type="module"
+  src="javascript/protected-page.js"
+></script>
+
+<script
+  type="module"
+  src="javascript/role-navigation.js"
+></script>
 </body>
 </html>
