@@ -340,6 +340,40 @@ def retrieve_invitations(
         authorization=authorization
     )
 
+def create_event_invitation(
+    event_id,
+    recipient_user_id,
+    authorization
+):
+    return _post(
+        "/api/event_invitations",
+        payload={
+            "event_id": event_id,
+            "recipient_user_id":
+                recipient_user_id
+        },
+        authorization=authorization
+    )
+
+
+def update_event_invitation(
+    invitation_id,
+    status,
+    authorization
+):
+    safe_id = quote(
+        str(invitation_id),
+        safe=""
+    )
+
+    return _put(
+        f"/api/event_invitations/{safe_id}",
+        payload={
+            "status": status
+        },
+        authorization=authorization
+    )
+
 
 # ---------------------------------------------------------
 # Event attendees

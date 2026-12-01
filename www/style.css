@@ -1892,3 +1892,161 @@
 [data-admin-link][hidden] {
   display: none !important;
 }
+/* =========================================================
+   Event invitations
+   ========================================================= */
+
+.event-invitations-panel,
+.profile-invitations-panel {
+  margin-top: 24px;
+  padding: 24px;
+}
+
+.invite-connections-list,
+.profile-invitations-list {
+  display: grid;
+  gap: 14px;
+}
+
+.invite-connection-card,
+.profile-invitation-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  border: 1px solid #dce2f0;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.invite-connection-avatar,
+.profile-invitation-avatar {
+  width: 58px;
+  height: 58px;
+  flex: 0 0 58px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.invite-connection-info,
+.profile-invitation-content {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.invite-connection-info span,
+.profile-invitation-content p {
+  margin: 0;
+  color: #5a6488;
+  font-size: 14px;
+}
+
+.profile-invitation-content h3 {
+  margin: 0;
+  color: #17215d;
+  font-size: 16px;
+}
+
+.profile-invitation-event {
+  color: #3f55f4;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.profile-invitation-event:hover {
+  text-decoration: underline;
+}
+
+.invite-connection-button,
+.invitation-accept-button,
+.invitation-decline-button {
+  padding: 9px 14px;
+  border-radius: 9px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.invite-connection-button,
+.invitation-accept-button {
+  border: 1px solid #3f55f4;
+  background: #3f55f4;
+  color: #fff;
+}
+
+.invitation-decline-button {
+  border: 1px solid #cbd4e8;
+  background: #fff;
+  color: #39436f;
+}
+
+.profile-invitation-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.event-invitation-status {
+  color: #278044;
+}
+
+.event-invitation-status.error {
+  color: #b42332;
+}
+
+.event-invitation-status:empty {
+  display: none;
+}
+
+.invite-connection-button:disabled,
+.invitation-accept-button:disabled,
+.invitation-decline-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+@media (max-width: 650px) {
+  .invite-connection-card,
+  .profile-invitation-card {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .profile-invitation-actions {
+    width: 100%;
+    padding-left: 72px;
+  }
+}
+/* Keep the profile photo above the banner */
+
+.profile-card {
+  overflow: visible;
+}
+
+.profile-banner {
+  position: relative;
+  z-index: 1;
+}
+
+.profile-card-body {
+  position: relative;
+  z-index: 2;
+  overflow: visible;
+}
+
+.profile-photo-wrap {
+  position: relative;
+  z-index: 3;
+}
+
+.profile-photo {
+  position: relative;
+  z-index: 3;
+  display: block;
+  object-fit: cover;
+
+  /* Favor the upper part of portrait photos */
+  object-position: center 20%;
+}

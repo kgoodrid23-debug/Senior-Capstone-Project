@@ -1225,6 +1225,279 @@ def retrieve_invitations_api(user_id=None):
 
     return invitations
 
+ALLOWED_INVITATION_RESPONSE_STATUSES = {
+    "accepted",
+    "declined"
+}
+
+
+def build_invitation_document_id(
+    event_id,
+    sender_user_id,
+    recipient_user_id
+):
+    invitation_value = (
+        f"{event_id}::"
+        f"{sender_user_id}::"
+        f"{recipient_user_id}"
+    )
+
+    return hashlib.sha256(
+        invitation_value.encode("utf-8")
+    ).hexdigest()
+
+
+def create_event_invitation_api(
+    sender_user_id,
+    event_id,
+    recipient_user_id
+):
+    if sender_user_id == recipient_user_id:
+        raise ValueError(
+            "You cannot invite yourself."
+        )
+
+    event = retrieve_event_api(event_id)
+
+    if not event:
+        raise ValueError(
+            "Event not found."
+        )
+
+    sender_profile = retrieve_profile_api(
+        sender_user_id
+    )
+
+    if not sender_profile:
+        raise ValueError(
+            "Sender profile not found."
+        )
+
+    recipient_profile = retrieve_profile_api(
+        recipient_user_id
+    )
+
+    if not recipient_profile:
+        raise ValueError(
+            "Recipient profile not found."
+        )
+
+    connection_id = build_connection_document_id(
+        sender_user_id,
+        recipient_user_id
+    )
+
+    connection_document = (
+        db.collection("connections")
+        .document(connection_id)
+        .get()
+    )
+
+    if not connection_document.exists:
+        raise PermissionError(
+            "You may only invite accepted connections."
+        )
+
+    connection_data = (
+        connection_document.to_dict()
+        or {}
+    )
+
+    connection_status = str(
+        connection_data.get(
+            "status",
+            ""
+        )
+    ).strip().lower()
+
+    if connection_status != "accepted":
+        raise PermissionError(
+            "You may only invite accepted connections."
+        )
+
+    attendee_id = (
+        f"{event_id}_{recipient_user_id}"
+    )
+
+    attendee_document = (
+        db.collection("event_attendees")
+        .document(attendee_id)
+        .get()
+    )
+
+    if attendee_document.exists:
+        raise ValueError(
+            "This connection has already RSVP'd "
+            "to the event."
+        )
+
+    invitation_id = (
+        build_invitation_document_id(
+            event_id,
+            sender_user_id,
+            recipient_user_id
+        )
+    )
+
+    invitation_reference = (
+        db.collection("event_invitations")
+        .document(invitation_id)
+    )
+
+    existing_document = (
+        invitation_reference.get()
+    )
+
+    if existing_document.exists:
+        existing_invitation = (
+            existing_document.to_dict()
+            or {}
+        )
+
+        existing_status = str(
+            existing_invitation.get(
+                "status",
+                "pending"
+            )
+        ).strip().lower()
+
+        if existing_status == "declined":
+            raise ValueError(
+                "This invitation was already declined."
+            )
+
+        return (
+            map_invitation_document(
+                existing_document
+            ),
+            False
+        )
+
+    invitation_reference.set({
+        "invitation_id": invitation_id,
+        "event_id": event_id,
+        "sender_user_id": sender_user_id,
+        "recipient_user_id":
+            recipient_user_id,
+        "status": "pending",
+        "created_at":
+            firestore.SERVER_TIMESTAMP,
+        "updated_at":
+            firestore.SERVER_TIMESTAMP
+    })
+
+    saved_document = (
+        invitation_reference.get()
+    )
+
+    return (
+        map_invitation_document(
+            saved_document
+        ),
+        True
+    )
+
+
+def update_event_invitation_api(
+    invitation_id,
+    authenticated_user_id,
+    status
+):
+    normalized_status = str(
+        status
+    ).strip().lower()
+
+    if (
+        normalized_status
+        not in ALLOWED_INVITATION_RESPONSE_STATUSES
+    ):
+        raise ValueError(
+            "Invitation status must be "
+            "accepted or declined."
+        )
+
+    invitation_reference = (
+        db.collection("event_invitations")
+        .document(str(invitation_id))
+    )
+
+    invitation_document = (
+        invitation_reference.get()
+    )
+
+    if not invitation_document.exists:
+        return None
+
+    invitation_data = (
+        invitation_document.to_dict()
+        or {}
+    )
+
+    recipient_user_id = (
+        invitation_data.get(
+            "recipient_user_id"
+        )
+    )
+
+    if (
+        recipient_user_id
+        != authenticated_user_id
+    ):
+        raise PermissionError(
+            "Only the invitation recipient "
+            "may respond."
+        )
+
+    current_status = str(
+        invitation_data.get(
+            "status",
+            "pending"
+        )
+    ).strip().lower()
+
+    if current_status == normalized_status:
+        return map_invitation_document(
+            invitation_document
+        )
+
+    if current_status != "pending":
+        raise ValueError(
+            "Only pending invitations "
+            "may be updated."
+        )
+
+    event_id = invitation_data.get(
+        "event_id"
+    )
+
+    if normalized_status == "accepted":
+        if not retrieve_event_api(event_id):
+            raise ValueError(
+                "The event is no longer available."
+            )
+
+        save_user_rsvp_api(
+            event_id,
+            authenticated_user_id,
+            {
+                "status": "going"
+            }
+        )
+
+    invitation_reference.update({
+        "status": normalized_status,
+        "updated_at":
+            firestore.SERVER_TIMESTAMP
+    })
+
+    updated_document = (
+        invitation_reference.get()
+    )
+
+    return map_invitation_document(
+        updated_document
+    )
+
 
 # ---------------------------------------------------------
 # Event attendees and RSVPs
@@ -1896,6 +2169,138 @@ def api(request):
             )
 
             return jsonify(updated_profile), 200
+
+        # -----------------------------------------------------
+        # POST /api/event_invitations
+        # -----------------------------------------------------
+
+        if (
+            request.method == "POST"
+            and path_parts == [
+                "api",
+                "event_invitations"
+            ]
+        ):
+            invitation_data = request.get_json(
+                silent=True
+            )
+
+            if not isinstance(invitation_data, dict):
+                return jsonify({
+                    "error": (
+                        "A JSON request body is required"
+                    )
+                }), 400
+
+            event_id = str(
+                invitation_data.get(
+                    "event_id",
+                    ""
+                )
+            ).strip()
+
+            recipient_user_id = str(
+                invitation_data.get(
+                    "recipient_user_id",
+                    ""
+                )
+            ).strip()
+
+            if not event_id:
+                return jsonify({
+                    "error": "event_id is required"
+                }), 400
+
+            if not recipient_user_id:
+                return jsonify({
+                    "error": (
+                        "recipient_user_id is required"
+                    )
+                }), 400
+
+            try:
+                invitation, was_created = (
+                    create_event_invitation_api(
+                        authenticated_user_id,
+                        event_id,
+                        recipient_user_id
+                    )
+                )
+
+            except PermissionError as error:
+                return jsonify({
+                    "error": str(error)
+                }), 403
+
+            except ValueError as error:
+                return jsonify({
+                    "error": str(error)
+                }), 400
+
+            status_code = (
+                201 if was_created else 200
+            )
+
+            return jsonify(invitation), status_code
+
+
+        # -----------------------------------------------------
+        # PUT /api/event_invitations/{invitation_id}
+        # -----------------------------------------------------
+
+        if (
+            request.method == "PUT"
+            and len(path_parts) == 3
+            and path_parts[:2] == [
+                "api",
+                "event_invitations"
+            ]
+        ):
+            invitation_id = path_parts[2]
+
+            invitation_data = request.get_json(
+                silent=True
+            )
+
+            if not isinstance(invitation_data, dict):
+                return jsonify({
+                    "error": (
+                        "A JSON request body is required"
+                    )
+                }), 400
+
+            status = str(
+                invitation_data.get(
+                    "status",
+                    ""
+                )
+            ).strip().lower()
+
+            try:
+                invitation = (
+                    update_event_invitation_api(
+                        invitation_id,
+                        authenticated_user_id,
+                        status
+                    )
+                )
+
+            except PermissionError as error:
+                return jsonify({
+                    "error": str(error)
+                }), 403
+
+            except ValueError as error:
+                return jsonify({
+                    "error": str(error)
+                }), 400
+
+            if not invitation:
+                return jsonify({
+                    "error": "Invitation not found"
+                }), 404
+
+            return jsonify(invitation), 200
 
         # All remaining routes are GET-only.
         if request.method != "GET":

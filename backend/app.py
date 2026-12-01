@@ -32,7 +32,9 @@ from controllers.data_api_controller import (
     update_event,
     update_profile,
     update_user_role,
-    retrieve_user_rsvps
+    retrieve_user_rsvps,
+    create_event_invitation,
+    update_event_invitation
 )
 
 
@@ -433,6 +435,95 @@ def event_invitations():
     return return_data_api_response(
         lambda: retrieve_invitations(
             authorization=authorization
+        )
+    )
+
+
+@app.post("/api/event_invitations")
+def create_event_invitation_route():
+    authorization = get_authorization_header()
+
+    invitation_data = request.get_json(
+        silent=True
+    )
+
+    if not isinstance(invitation_data, dict):
+        return jsonify({
+            "error": "A JSON request body is required"
+        }), 400
+
+    event_id = str(
+        invitation_data.get(
+            "event_id",
+            ""
+        )
+    ).strip()
+
+    recipient_user_id = str(
+        invitation_data.get(
+            "recipient_user_id",
+            ""
+        )
+    ).strip()
+
+    if not event_id:
+        return jsonify({
+            "error": "event_id is required"
+        }), 400
+
+    if not recipient_user_id:
+        return jsonify({
+            "error": "recipient_user_id is required"
+        }), 400
+
+    return return_data_api_response(
+        lambda: create_event_invitation(
+            event_id,
+            recipient_user_id,
+            authorization
+        )
+    )
+
+
+@app.put(
+    "/api/event_invitations/<invitation_id>"
+)
+def update_event_invitation_route(
+    invitation_id
+):
+    authorization = get_authorization_header()
+
+    invitation_data = request.get_json(
+        silent=True
+    )
+
+    if not isinstance(invitation_data, dict):
+        return jsonify({
+            "error": "A JSON request body is required"
+        }), 400
+
+    status = str(
+        invitation_data.get(
+            "status",
+            ""
+        )
+    ).strip().lower()
+
+    if status not in {
+        "accepted",
+        "declined"
+    }:
+        return jsonify({
+            "error": (
+                "status must be accepted or declined"
+            )
+        }), 400
+
+    return return_data_api_response(
+        lambda: update_event_invitation(
+            invitation_id,
+            status,
+            authorization
         )
     )
 

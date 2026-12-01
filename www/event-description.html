@@ -110,37 +110,70 @@
     </section>
 
     <!-- Lower Content -->
-    <div class="event-description-grid">
+    <!-- Lower Content -->
+<div class="event-description-grid">
 
-      <!-- About Event -->
-      <section class="panel event-about-panel">
+  <!-- Left column -->
+  <div class="event-description-left-column">
 
-        <div class="panel-header">
-          <h2>About This Event</h2>
-        </div>
+    <!-- About Event -->
+    <section class="panel event-about-panel">
+      <div class="panel-header">
+        <h2>About This Event</h2>
+      </div>
 
-        <div class="event-about-content">
-          <p id="eventDescription">
-            Loading event description...
+      <div class="event-about-content">
+        <p id="eventDescription">
+          Loading event description...
+        </p>
+      </div>
+    </section>
+
+    <!-- Invite Connections -->
+    <section class="panel event-invitations-panel">
+      <div class="panel-header">
+        <div>
+          <h2>Invite Your Connections</h2>
+          <p>
+            Invite one of your connections to attend with you.
           </p>
         </div>
+      </div>
 
-      </section>
+      <p
+        id="invitationStatus"
+        class="event-invitation-status"
+        role="status"
+        aria-live="polite"
+      ></p>
 
-      <!-- Attendees -->
-      <aside class="panel event-attendees-panel">
+      <div
+        id="inviteConnectionsList"
+        class="invite-connections-list"
+        aria-live="polite"
+      >
+        <p>Loading your connections...</p>
+      </div>
+    </section>
 
-        <div class="panel-header">
-          <h2>Who's Going?</h2>
-        </div>
+  </div>
 
-        <div id="attendeesList" class="event-attendees-list">
-          <p>Loading attendees...</p>
-        </div>
-
-      </aside>
-
+  <!-- Attendees -->
+  <aside class="panel event-attendees-panel">
+    <div class="panel-header">
+      <h2>Who's Going?</h2>
     </div>
+
+    <div
+      id="attendeesList"
+      class="event-attendees-list"
+    >
+      <p>Loading attendees...</p>
+    </div>
+  </aside>
+
+</div>
+    </section>
 
   </main>
 
