@@ -550,26 +550,107 @@ def map_event_document(document):
 
     return mapped_event
 
+def parse_optional_event_datetime(value):
+    if not value:
+        return None
+
+    try:
+        parsed_datetime = (
+            datetime.fromisoformat(
+                str(value).replace(
+                    "Z",
+                    "+00:00"
+                )
+            )
+        )
+
+    except (TypeError, ValueError):
+        return None
+
+    if parsed_datetime.tzinfo is None:
+        parsed_datetime = (
+            parsed_datetime.replace(
+                tzinfo=timezone.utc
+            )
+        )
+
+    return parsed_datetime.astimezone(
+        timezone.utc
+    )
+
 
 def retrieve_events_api():
     documents = (
         db.collection("events")
         .where(
-            filter=FieldFilter("is_active", "==", True)
+            filter=FieldFilter(
+                "is_active",
+                "==",
+                True
+            )
         )
         .stream()
     )
 
-    events = [
-        map_event_document(document)
-        for document in documents
-    ]
+    now = datetime.now(timezone.utc)
+    upcoming_events = []
 
-    events.sort(
-        key=lambda event: event.get("start_time") or ""
+    for document in documents:
+        event = map_event_document(
+            document
+        )
+
+        start_value = (
+            event.get("start_time")
+            or event.get("date")
+        )
+
+        # Prefer end_time when determining whether
+        # an event has completely finished.
+        expiration_value = (
+            event.get("end_time")
+            or start_value
+        )
+
+        start_datetime = (
+            parse_optional_event_datetime(
+                start_value
+            )
+        )
+
+        expiration_datetime = (
+            parse_optional_event_datetime(
+                expiration_value
+            )
+        )
+
+        # Do not display events with invalid dates.
+        if (
+            start_datetime is None
+            or expiration_datetime is None
+        ):
+            continue
+
+        # Do not display events that have ended.
+        if expiration_datetime < now:
+            continue
+
+        upcoming_events.append({
+            "event": event,
+            "start_datetime":
+                start_datetime
+        })
+
+    # Closest upcoming event appears first.
+    upcoming_events.sort(
+        key=lambda item:
+            item["start_datetime"]
     )
 
-    return events
+    return [
+        item["event"]
+        for item in upcoming_events
+    ]
 
 
 def retrieve_event_api(event_id):

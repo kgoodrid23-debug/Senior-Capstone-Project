@@ -6,15 +6,19 @@ import {
   setProfileImage
 } from "./profile-image.js";
 
+
+
 let currentUserId = "";
 let allProfiles = [];
 let allConnections = [];
+
 
 
 document.addEventListener(
   "DOMContentLoaded",
   initializePeoplePage
 );
+
 
 
 async function initializePeoplePage() {

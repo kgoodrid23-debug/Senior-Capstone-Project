@@ -2,8 +2,28 @@ import { authenticatedFetch } from "./firebase-auth.js";
 import {
   setEventBackground
 } from "./event-image.js";
-document.addEventListener("DOMContentLoaded", loadEvents);
 
+let loadedEvents = [];
+
+document.addEventListener(
+  "DOMContentLoaded",
+  initializeEventsPage
+);
+
+
+function initializeEventsPage() {
+  const searchInput =
+    document.getElementById(
+      "eventSearch"
+    );
+
+  searchInput?.addEventListener(
+    "input",
+    filterDisplayedEvents
+  );
+
+  loadEvents();
+}
 
 async function checkOrganizerRole() {
   const createEventBtn = document.getElementById("createEventBtn");
@@ -65,9 +85,15 @@ async function loadEvents() {
     }
 
     const data = await response.json();
-    const events = Array.isArray(data) ? data : data.events;
+        loadedEvents = Array.isArray(data)
+      ? data
+      : data.events || [];
 
-    renderEvents(events, eventsGrid);
+    renderEvents(
+      loadedEvents,
+      eventsGrid
+    );
+
 
   } catch (error) {
     console.error("Event load failed:", error);
@@ -101,6 +127,79 @@ function getEventsUrl() {
   const baseUrl = String(configuredBase || "").replace(/\/+$/, "");
 
   return `${baseUrl}/api/events`;
+}
+
+function filterDisplayedEvents(event) {
+  const eventsGrid =
+    document.getElementById(
+      "eventsGrid"
+    );
+
+  if (!eventsGrid) return;
+
+  const searchTerm = String(
+    event.target.value || ""
+  )
+    .trim()
+    .toLowerCase();
+
+  if (!searchTerm) {
+    renderEvents(
+      loadedEvents,
+      eventsGrid
+    );
+
+    return;
+  }
+
+  const matchingEvents =
+    loadedEvents.filter((eventData) => {
+      if (
+        !eventData ||
+        typeof eventData !== "object"
+      ) {
+        return false;
+      }
+
+      const searchableValues = [
+        eventData.title,
+        eventData.event_name,
+        eventData.description,
+        eventData.category,
+        eventData.location,
+        eventData.venue,
+        eventData.city,
+        eventData.state
+      ];
+
+      return searchableValues.some(
+        value =>
+          String(value || "")
+            .toLowerCase()
+            .includes(searchTerm)
+      );
+    });
+
+  if (!matchingEvents.length) {
+    eventsGrid.replaceChildren();
+
+    const message =
+      document.createElement("p");
+
+    message.className =
+      "events-search-empty";
+
+    message.textContent =
+      `No events found for "${event.target.value.trim()}".`;
+
+    eventsGrid.appendChild(message);
+    return;
+  }
+
+  renderEvents(
+    matchingEvents,
+    eventsGrid
+  );
 }
 
 function renderEvents(events, eventsGrid) {
