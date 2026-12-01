@@ -9,24 +9,69 @@
 </head>
 <body class="directory-page-body">
   <header class="site-header">
-    <div class="page header-inner">
-      <a href="index.html" class="brand">
-        <div class="brand-icon"><span></span></div>
-        <div class="brand-copy">
-          Screagle Connect
-          <small>ADMINISTRATION</small>
-        </div>
-      </a>
-      <nav class="nav">
-        <a class="nav-link" href="create-event.html" id="createEventBtn" hidden><span class="nav-icon">＋</span><span>Create Event</span></a>
-        <a class="nav-link" href="index.html"><span class="nav-icon">⌂</span><span>Home</span></a>
-        <a class="nav-link" href="events.html"><span class="nav-icon">▣</span><span>Events</span></a>
-        <a class="nav-link" href="people.html"><span class="nav-icon">♟</span><span>People</span></a>
-        <a class="nav-link" href="profile.html"><span class="nav-icon">●</span><span>Profile</span></a>
-        <button type="button" class="logout-button" data-logout>Log Out</button>
-      </nav>
-    </div>
-  </header>
+      <div class="page header-inner">
+        <a
+          href="index.html"
+          class="brand"
+          aria-label="Screagle Connect home"
+        >
+          <div class="brand-icon">
+            <span></span>
+          </div>
+
+          <div class="brand-copy">
+            Screagle Connect
+            <small>
+              EVENTS · PEOPLE · REAL CONNECTIONS
+            </small>
+          </div>
+        </a>
+
+        <nav
+          class="nav"
+          aria-label="Primary navigation"
+        >
+          <a
+            class="nav-link"
+            href="create-event.html"
+            data-organizer-link
+            hidden
+          >
+            <span class="nav-icon">＋</span>
+            <span>Create Event</span>
+          </a>
+
+          <a class="nav-link" href="index.html">
+            <span class="nav-icon">⌂</span>
+            <span>Home</span>
+          </a>
+
+          <a class="nav-link" href="events.html">
+            <span class="nav-icon">▣</span>
+            <span>Events</span>
+          </a>
+
+          <a class="nav-link" href="people.html">
+            <span class="nav-icon">♟</span>
+            <span>People</span>
+          </a>
+
+          <a class="nav-link" href="profile.html">
+            <span class="nav-icon">●</span>
+            <span>Profile</span>
+          </a>
+          
+        </nav>
+
+        <button
+          type="button"
+          class="logout-button"
+          data-logout
+        >
+          Log Out
+        </button>
+      </div>
+    </header>
 
   <main class="page admin-page" hidden>
     <h1>Account Management</h1>
