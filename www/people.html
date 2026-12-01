@@ -16,8 +16,16 @@
             <small>EVENTS · PEOPLE · REAL CONNECTIONS</small>
           </div>
         </a>
-          <a class="nav-link" href="create-event.html" id="createEventBtn" hidden><span class="nav-icon">＋</span><span>Create Event</span></a>
-          <a class="nav-link active" href="index.html"><span class="nav-icon">⌂</span><span>Home</span></a>
+          <a
+            class="nav-link"
+            href="create-event.html"
+            data-organizer-link
+            hidden
+          >
+            <span class="nav-icon">＋</span>
+            <span>Create Event</span>
+          </a>
+          <a class="nav-link" href="index.html"><span class="nav-icon">⌂</span><span>Home</span></a>
           <a class="nav-link" href="events.html"><span class="nav-icon">▣</span><span>Events</span></a>
           <a class="nav-link" href="people.html"><span class="nav-icon">♟</span><span>People</span></a>
           <a class="nav-link" href="profile.html"><span class="nav-icon">●</span><span>Profile</span></a>
@@ -63,9 +71,20 @@
     </section>
   </main>
   <script src="javascript/config.js"></script>
-  <script type="module" src="javascript/admin-nav.js"></script>
-  <script type="module" src="javascript/people.js?v=20261103-1"></script>
-  <script type="module" src="javascript/protected-page.js"></script>
-  <script type="module" src="javascript/app.js"></script>
+
+<script
+  type="module"
+  src="javascript/people.js"
+></script>
+
+<script
+  type="module"
+  src="javascript/protected-page.js"
+></script>
+
+<script
+  type="module"
+  src="javascript/role-navigation.js"
+></script>
 </body>
 </html>

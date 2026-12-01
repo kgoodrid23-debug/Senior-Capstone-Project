@@ -7,46 +7,36 @@
     <link rel="stylesheet" href="style.css?v=20260929-universal-3" />
   </head>
 
-  <body class="theme-soft">
+  <body class="edit-profile-page-body">
     <header class="site-header">
-      <div class="container header-inner">
-        <a href="index.html" class="brand">
+      <div class="page header-inner">
+        <a href="index.html" class="brand" aria-label="Screagle Connect home">
           <div class="brand-icon"><span></span></div>
           <div class="brand-copy">
             Screagle Connect
             <small>EVENTS · PEOPLE · REAL CONNECTIONS</small>
           </div>
         </a>
-
-        <button class="location-select" type="button">
-          <span>📍</span>
-          <strong id="header-location">Evansville, IN</strong>
-          <span>⌄</span>
-        </button>
-
-        <nav class="nav" aria-label="Main navigation">
-          <a class="nav-link" href="index.html">
-            <span class="nav-icon">⌂</span>
-            <span>Home</span>
+          <a
+            class="nav-link"
+            href="create-event.html"
+            data-organizer-link
+            hidden
+          >
+            <span class="nav-icon">＋</span>
+            <span>Create Event</span>
           </a>
-          <a class="nav-link" href="events.html">
-            <span class="nav-icon">▣</span>
-            <span>Events</span>
-          </a>
-          <a class="nav-link" href="people.html">
-            <span class="nav-icon">♟</span>
-            <span>People</span>
-          </a>
-          <a class="nav-link active" href="profile.html">
-            <span class="nav-icon">●</span>
-            <span>Profile</span>
-          </a>
-        </nav>
+          <a class="nav-link" href="index.html"><span class="nav-icon">⌂</span><span>Home</span></a>
+          <a class="nav-link" href="events.html"><span class="nav-icon">▣</span><span>Events</span></a>
+          <a class="nav-link" href="people.html"><span class="nav-icon">♟</span><span>People</span></a>
+          <a class="nav-link" href="profile.html"><span class="nav-icon">●</span><span>Profile</span></a>
+          <a id="adminPageButton" class="nav-link" href="admin.html" hidden><span class="nav-icon">⚙</span><span>Admin</span></a>
+          <button type="button" class="logout-button" data-logout>Log Out</button>
       </div>
     </header>
 
-    <main class="container container--narrow content">
-      <section class="card card--padded" aria-labelledby="edit-heading">
+    <main class="page edit-profile-main">
+      <section class="edit-profile-card" aria-labelledby="edit-heading">
         <div class="section-header">
           <h1 class="section-title" id="edit-heading">Edit Profile</h1>
         </div>
@@ -83,7 +73,6 @@
           <div class="form-field">
             <label for="profilePhoto">Profile Photo</label>
             <input class="field-control" type="file" id="profilePhoto" name="profilePhoto" accept="image/jpeg,image/png,image/webp" />
-            <small>Optional. Select a JPG, PNG, or WebP image under 5 MB.</small>
           </div>
 
           <div class="form-field">
@@ -132,3 +121,10 @@
       type="module"
       src="javascript/protected-page.js"
     ></script>
+    <script src="javascript/config.js"></script>
+<script
+  type="module"
+  src="javascript/role-navigation.js"
+></script>
+  </body>
+</html>

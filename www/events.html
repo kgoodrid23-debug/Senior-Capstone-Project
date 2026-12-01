@@ -17,9 +17,17 @@
         </div>
       </a>
       <nav class="nav">
-        <a class="nav-link" href="create-event.html" id="createEventBtn" hidden><span class="nav-icon">＋</span><span>Create Event</span></a>
+        <a
+            class="nav-link"
+            href="create-event.html"
+            data-organizer-link
+            hidden
+          >
+            <span class="nav-icon">＋</span>
+            <span>Create Event</span>
+          </a>
         <a class="nav-link" href="index.html"><span class="nav-icon">⌂</span><span>Home</span></a>
-        <a class="nav-link active" href="events.html"><span class="nav-icon">▣</span><span>Events</span></a>
+        <a class="nav-link" href="events.html"><span class="nav-icon">▣</span><span>Events</span></a>
         <a class="nav-link" href="people.html"><span class="nav-icon">♟</span><span>People</span></a>
         <a class="nav-link" href="profile.html"><span class="nav-icon">●</span><span>Profile</span></a>
         <a id="adminPageButton" class="nav-link" href="admin.html" hidden><span class="nav-icon">⚙</span><span>Admin</span></a>
@@ -76,7 +84,16 @@
   <script src="javascript/event-navigation.js"></script>
   <script src="javascript/config.js"></script>
   <script type="module" src="javascript/admin-nav.js"></script>
-  <script type="module" src="javascript/events.js"></script>
-  <Script type="module" src="javascript/app.js"></script>
+  <script src="javascript/data.js"></script>
+  <script type = "module" src="javascript/app.js"></script>
+  <script
+    type="module"
+    src="javascript/protected-page.js"
+  ></script>
+  <script src="javascript/config.js"></script>
+  <script
+    type="module"
+    src="javascript/role-navigation.js"
+  ></script>
 </body>
 </html>

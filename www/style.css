@@ -2050,3 +2050,283 @@
   /* Favor the upper part of portrait photos */
   object-position: center 20%;
 }
+/* =========================================================
+   Edit Profile Page
+   ========================================================= */
+
+.edit-profile-page-body {
+  min-height: 100vh;
+  margin: 0;
+  background: #e7effa;
+  color: #19245f;
+}
+
+.edit-profile-main {
+  width: min(100% - 40px, 900px);
+  margin: 0 auto;
+  padding-top: 42px;
+  padding-bottom: 80px;
+}
+
+.edit-profile-card {
+  overflow: hidden;
+  padding: 38px 42px;
+  background: #ffffff;
+  border: 1px solid #dae3f1;
+  border-radius: 22px;
+  box-shadow: 0 14px 35px rgba(31, 49, 104, 0.09);
+}
+
+.edit-profile-card .section-header {
+  margin-bottom: 30px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid #e1e7f2;
+}
+
+.edit-profile-card .section-title {
+  margin: 0;
+  color: #182565;
+  font-size: clamp(30px, 4vw, 42px);
+  line-height: 1.1;
+}
+
+.edit-profile-card .section-header::after {
+  display: block;
+  width: 54px;
+  height: 4px;
+  margin-top: 14px;
+  border-radius: 999px;
+  background: #5364f5;
+  content: "";
+}
+
+/* Form layout */
+
+.edit-profile-card .form-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.edit-profile-card .grid {
+  display: grid;
+  gap: 20px;
+}
+
+.edit-profile-card .grid--2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.edit-profile-card .form-field {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.edit-profile-card .form-field label,
+.edit-profile-card .form-fieldset legend {
+  color: #202e69;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.edit-profile-card .field-control {
+  width: 100%;
+  min-height: 48px;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border: 1px solid #cbd5e8;
+  border-radius: 11px;
+  background: #f9fbff;
+  color: #18214f;
+  font: inherit;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    background 0.15s ease;
+}
+
+.edit-profile-card textarea.field-control {
+  min-height: 120px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.edit-profile-card .field-control:hover {
+  border-color: #a8b5d6;
+}
+
+.edit-profile-card .field-control:focus {
+  border-color: #5364f5;
+  outline: none;
+  background: #ffffff;
+  box-shadow: 0 0 0 4px rgba(83, 100, 245, 0.13);
+}
+
+.edit-profile-card input[type="file"].field-control {
+  padding: 8px;
+  background: #ffffff;
+}
+
+.edit-profile-card input[type="file"]::file-selector-button {
+  margin-right: 12px;
+  padding: 9px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: #edf0ff;
+  color: #3547dc;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.edit-profile-card input[type="file"]::file-selector-button:hover {
+  background: #dfe4ff;
+}
+
+.edit-profile-card .form-field small {
+  color: #66719a;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* Interest selection */
+
+.edit-profile-card .form-fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 20px;
+  border: 1px solid #d9e1ef;
+  border-radius: 14px;
+  background: #f8faff;
+}
+
+.edit-profile-card .form-fieldset legend {
+  padding: 0 8px;
+}
+
+.edit-profile-card .badge-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.edit-profile-card .checkbox-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  box-sizing: border-box;
+  padding: 9px 14px;
+  border: 1px solid #d1daea;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #26346e;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    transform 0.15s ease;
+}
+
+.edit-profile-card .checkbox-field:hover {
+  border-color: #7180f4;
+  background: #f0f2ff;
+  transform: translateY(-1px);
+}
+
+.edit-profile-card .checkbox-field:has(input:checked) {
+  border-color: #5364f5;
+  background: #e9ecff;
+  color: #293bd2;
+}
+
+.edit-profile-card .checkbox-field input {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: #5364f5;
+}
+
+/* Actions */
+
+.edit-profile-card .button-group {
+  display: flex;
+  justify-content: flex-end;
+  gap: 13px;
+  padding-top: 8px;
+}
+
+.edit-profile-card .btn {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 11px 22px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  font: inherit;
+  font-weight: 750;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.edit-profile-card .btn--primary {
+  background: linear-gradient(
+    135deg,
+    #5566f7,
+    #3e5ee9
+  );
+  color: #ffffff;
+  box-shadow: 0 8px 20px rgba(63, 85, 244, 0.22);
+}
+
+.edit-profile-card .btn--primary:hover {
+  background: #354bd9;
+  transform: translateY(-1px);
+}
+
+.edit-profile-card .btn--primary:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+  transform: none;
+}
+
+.edit-profile-card .btn--outline {
+  border-color: #5364f5;
+  background: #ffffff;
+  color: #4051df;
+}
+
+.edit-profile-card .btn--outline:hover {
+  background: #f0f2ff;
+}
+
+/* Responsive layout */
+
+@media (max-width: 700px) {
+  .edit-profile-main {
+    width: min(100% - 24px, 900px);
+    padding-top: 24px;
+    padding-bottom: 100px;
+  }
+
+  .edit-profile-card {
+    padding: 27px 20px;
+    border-radius: 17px;
+  }
+
+  .edit-profile-card .grid--2 {
+    grid-template-columns: 1fr;
+  }
+
+  .edit-profile-card .button-group {
+    flex-direction: column;
+  }
+
+  .edit-profile-card .btn {
+    width: 100%;
+  }
+}
