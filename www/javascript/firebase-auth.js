@@ -17,7 +17,8 @@ export async function loginUser(email, password, rememberUser) {
 
   await setPersistence(auth, persistence);
 
-  const credential = await signInWithEmailAndPassword( // This function actually checks the email and password against Firebase
+  const credential = await signInWithEmailAndPassword( // Firebase validates the email and password and creates
+                                                  //  an authenticated user session when they are correct.
     auth,
     email,
     password

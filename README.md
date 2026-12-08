@@ -1,95 +1,148 @@
-# Buddiez & Bandz — Capacitor client
+# Screagle Connect
 
-This project packages the supplied HTML, CSS, and JavaScript interface as a
-Capacitor application. Your frontend remains ordinary HTML/CSS/JavaScript and
-your Python/Flask backend remains a separate service inside `backend`.
+Screagle Connect is a responsive web and mobile application designed to help members of the University of Southern Indiana community discover campus events, meet people with shared interests, and form connections.
+
+The application uses a shared HTML, CSS, and JavaScript frontend for both the browser and the Capacitor mobile application.
+
+## Main Features
+
+- Firebase account registration, login, session persistence, and logout
+- User profiles with biographies, interests, locations, and profile photos
+- Event discovery, searching, pagination, and chronological filtering
+- Event creation and management for organizers
+- Event images and default-image fallbacks
+- Event RSVPs and attendee lists
+- Connection requests and accepted connections
+- Event invitations between connected users
+- Role-based access for users, organizers, and administrators
+- Administrative account-role management
+- Responsive desktop and mobile navigation
+
+## Technology Stack
+
+### Frontend
+
+- HTML5
+- CSS3
+- Modular JavaScript
+- Capacitor
+
+### Web Service
+
+- Python 3.12
+- Flask
+- Google Cloud Run
+
+### Data API
+
+- Python
+- Functions Framework
+- Google Cloud Functions Gen2
+
+### Firebase Services
+
+- Firebase Authentication
+- Cloud Firestore
+- Cloud Storage for Firebase
+- Firebase Admin SDK
+
+### Development Tools
+
+- Git and GitHub
+- Node.js and npm
+- Android Studio for Android builds
+- Xcode on macOS for iOS builds
+- Google Cloud CLI
+
+## Application Architecture
+
+The application consists of two deployed Python services:
+
+1. The Flask web service serves the frontend files from `www` and proxies API requests.
+2. The Cloud Functions data API verifies Firebase ID tokens, applies authorization rules, and reads or updates Firebase services.
+
+Protected API requests follow this process:
+
+1. The user signs in through Firebase Authentication.
+2. Firebase creates an authenticated session for the user.
+3. JavaScript retrieves the current user's Firebase ID token.
+4. The token is added to the request as an `Authorization: Bearer` header.
+5. The Flask web service forwards the request to the data API.
+6. The data API verifies the token with the Firebase Admin SDK.
+7. The API applies user, organizer, administrator, and ownership rules before accessing Firestore.
+
+Passwords are managed by Firebase Authentication and are not stored in Firestore.
+
+## Account Roles
+
+### User
+
+Users can:
+
+- Manage their profile
+- Browse and search events
+- RSVP to events
+- View event attendees
+- Search for other users
+- Send and respond to connection requests
+- Invite accepted connections to events
+- Respond to event invitations
+
+### Organizer
+
+Organizers receive all standard user functionality and can also:
+
+- Create events
+- Upload event images
+- Manage events they created
+
+### Administrator
+
+Administrators can:
+
+- Access the administrative account-management page
+- View registered profiles
+- Change eligible accounts between the `user` and `organizer` roles
+
+Authorization is enforced by the backend. Hiding a navigation button does not replace the server-side permission checks.
+
+## Firestore Collections
+
+The application uses the following Cloud Firestore collections:
+
+- `users` — application profiles, interests, account status, and roles
+- `events` — event information, dates, locations, images, status, and creator IDs
+- `interests` — selectable profile interests
+- `connections` — pending, accepted, or declined relationships between users
+- `event_invitations` — invitations sent between connected users
+- `event_attendees` — RSVP and attendance relationships between users and events
+
+Firebase Authentication separately stores account credentials.
 
 ## Requirements
 
+Install the following software as needed:
+
+- Python 3.12
 - Node.js 22 or newer
-- Python 3
-- Android Studio 2025.2.1 or newer for Android development
-- macOS and Xcode are required only if the team later builds the iOS version
+- npm
+- Git
+- Google Cloud CLI
+- Android Studio for Android development
+- macOS and Xcode for iOS development
 
-## Run the Flask backend and browser version
+Access to the project's Firebase and Google Cloud resources is required for backend development and deployment.
 
-From the project folder on Windows PowerShell:
+## Local Development
+
+The web service and data API must both be running for complete local testing.
+
+### 1. Start the Data API
+
+Open PowerShell in the `data-api` directory:
 
 ```powershell
+cd data-api
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-pip install -r backend\requirements.txt
-python backend\app.py
-```
-
-Then open `http://127.0.0.1:5000`. Flask serves the same files from `www` that
-Capacitor packages into the Android application.
-
-## First-time Android setup
-
-From this folder, run:
-
-```powershell
-npm install
-npm run cap:sync
-npm run cap:open:android
-```
-
-The Android project is already included. The final command opens it in Android
-Studio. Select an emulator or connected Android phone and press Run.
-
-Only use `npm run cap:add:android` if you intentionally remove the included
-`android` folder and need to regenerate it.
-
-## Normal development workflow
-
-Edit files inside `www`. After changing HTML, CSS, or JavaScript, run:
-
-```powershell
-npm run cap:sync
-npm run cap:open:android
-```
-
-Commit the generated `android` folder to Git so every teammate uses the same
-native configuration. Do not commit `node_modules`.
-
-## Connect to Flask
-
-Edit `www/config.js` to choose the backend address.
-
-The included development default is:
-
-```javascript
-NATIVE_API_BASE_URL: "http://10.0.2.2:5000"
-```
-
-`10.0.2.2` lets the standard Android emulator reach Flask running on the
-development computer. For a physical phone, replace it with the computer's
-local-network IP, for example `http://192.168.1.100:5000`. Both devices must be
-on the same network, and Flask must listen on an externally reachable address.
-
-For the final deployed application, replace the development address with the
-hosted HTTPS Flask URL.
-
-The included Capacitor configuration temporarily permits cleartext and mixed
-HTTP content so the Android emulator can call a local Flask server. These
-development settings are marked in `capacitor.config.json` and the Android
-manifest. Remove `server.cleartext`, `android.allowMixedContent`, and
-`android:usesCleartextTraffic="true"` before a production release after
-changing the backend address to HTTPS.
-
-## Included pages
-
-- `www/index.html`: converted home/dashboard page
-- `www/profile.html`: converted profile page
-- `www/events.html`: placeholder for the teammate's Events screen
-- `www/people.html`: placeholder for the teammate's People screen
-- `www/app.js`: dashboard API request and safe DOM rendering
-- `www/data.js`: mock data used when Flask is unavailable
-- `www/config.js`: environment-specific API address
-- `www/style.css`: supplied styles plus mobile/Capacitor adjustments
-- `backend/app.py`: Flask web server and `/api/dashboard` endpoint
-- `backend/requirements.txt`: Python dependencies
-
-Replace the two placeholder pages when the actual Events and People screens are
-committed.
+pip install -r requirements.txt
