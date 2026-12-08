@@ -2750,3 +2750,6 @@
     min-width: 110px;
   }
 }
+[data-organizer-link][hidden] {
+  display: none !important;
+}

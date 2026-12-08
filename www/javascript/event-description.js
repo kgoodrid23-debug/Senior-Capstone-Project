@@ -19,19 +19,14 @@ document.addEventListener(
 
 
 async function loadEventDescription() {
-  const params = new URLSearchParams(
-    window.location.search
-  );
+  const params =
+    new URLSearchParams(window.location.search);
 
   const eventId = params.get("id");
 
   if (!eventId) {
-    const title =
-      document.getElementById("eventTitle");
-
-    if (title) {
-      title.textContent = "Event not found";
-    }
+    document.getElementById("eventTitle").textContent =
+      "Event not found";
 
     return;
   }
@@ -39,7 +34,8 @@ async function loadEventDescription() {
   await Promise.all([
     loadEventDetails(eventId),
     loadEventAttendees(eventId),
-    loadInviteConnections(eventId)
+    loadInviteConnections(eventId),
+    configureEventRsvpButton(eventId)
   ]);
 }
 
@@ -771,4 +767,165 @@ function formatEventDate(value) {
       timeZoneName: "short"
     }
   ).format(date);
+}
+async function configureEventRsvpButton(eventId) {
+  const button =
+    document.getElementById("rsvpButton");
+
+  if (!button) return;
+
+  button.disabled = true;
+
+  // Using onclick prevents duplicate listeners.
+  button.onclick = async () => {
+    await toggleEventRsvp(
+      button,
+      eventId
+    );
+  };
+
+  try {
+    const response = await authenticatedFetch(
+      getApiUrl(
+        `/api/events/${encodeURIComponent(eventId)}/rsvp`
+      ),
+      {
+        headers: {
+          Accept: "application/json"
+        }
+      }
+    );
+
+    const result =
+      await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      throw new Error(
+        result.error ||
+        `HTTP ${response.status}`
+      );
+    }
+
+    updateEventRsvpButton(
+      button,
+      result.status
+    );
+  } catch (error) {
+    console.error(
+      "Unable to load RSVP status:",
+      error
+    );
+
+    updateEventRsvpButton(button, null);
+  } finally {
+    button.disabled = false;
+  }
+}
+
+
+async function toggleEventRsvp(
+  button,
+  eventId
+) {
+  const currentStatus = String(
+    button.dataset.rsvpStatus || ""
+  ).toLowerCase();
+
+  const isAlreadyRsvped =
+    currentStatus === "going" ||
+    currentStatus === "interested";
+
+  button.disabled = true;
+
+  try {
+    const requestOptions = isAlreadyRsvped
+      ? {
+          method: "DELETE",
+          headers: {
+            Accept: "application/json"
+          }
+        }
+      : {
+          method: "PUT",
+          headers: {
+            Accept: "application/json",
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            status: "going"
+          })
+        };
+
+    const response = await authenticatedFetch(
+      getApiUrl(
+        `/api/events/${encodeURIComponent(eventId)}/rsvp`
+      ),
+      requestOptions
+    );
+
+    const result =
+      await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      throw new Error(
+        result.error ||
+        `HTTP ${response.status}`
+      );
+    }
+
+    updateEventRsvpButton(
+      button,
+      result.status
+    );
+
+    // Immediately refresh the attendee list.
+    await loadEventAttendees(eventId);
+  } catch (error) {
+    console.error(
+      "Unable to update RSVP:",
+      error
+    );
+
+    alert(
+      error.message ||
+      "Unable to update your RSVP."
+    );
+  } finally {
+    button.disabled = false;
+  }
+}
+
+
+function updateEventRsvpButton(
+  button,
+  status
+) {
+  const normalizedStatus = String(
+    status || ""
+  ).toLowerCase();
+
+  button.dataset.rsvpStatus =
+    normalizedStatus;
+
+  if (normalizedStatus === "going") {
+    button.textContent = "Going ✓";
+    button.setAttribute(
+      "aria-pressed",
+      "true"
+    );
+  } else if (
+    normalizedStatus === "interested"
+  ) {
+    button.textContent = "Interested";
+    button.setAttribute(
+      "aria-pressed",
+      "true"
+    );
+  } else {
+    button.textContent = "Join Event";
+    button.setAttribute(
+      "aria-pressed",
+      "false"
+    );
+  }
 }
